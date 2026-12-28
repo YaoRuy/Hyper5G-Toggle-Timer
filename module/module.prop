@@ -1,0 +1,8 @@
+id=nr_timer_star
+name=5G Timer for HyperOS 2 (experimental)
+version=0.3.0
+versionCode=3
+author=Local build
+description=SystemUI dual SIM - 5G toggle and temporary mode (zh-CN, arm64). Requires Zygisk API 4.
+
+

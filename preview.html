@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移动数据 · 5G 定时交互预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% 24%,#ceb5b6,transparent 55%),radial-gradient(ellipse at 35% 86%,#8db9a4,transparent 40%),#6a758b;color:white;font:16px system-ui;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:18px}main{background:linear-gradient(115deg,#1b202dea,#28252bc9);border-radius:36px;width:min(92vw,365px);padding:22px 15px 23px;box-shadow:0 16px 60px #28304030}header,section{display:flex;align-items:center;justify-content:space-between;padding:0 10px}header{font-size:26px;font-weight:300;margin:2px 0 18px}i{width:53px;border-radius:28px;padding:4px;background:#297aff}i:after{display:block;content:'';background:white;width:22px;height:22px;border-radius:50%;margin-left:auto}article,.more,button,label{background:#ffffff16;border-radius:20px}article{padding:16px 20px;display:flex;gap:16px;align-items:center;font-size:17px;margin-bottom:9px}article:first-of-type,.on{background:#347fff}b{font-size:13px;border-radius:5px;background:#ffffff66;padding:5px 7px;color:#223658}small{display:block;font-size:14px;opacity:.75;margin-top:5px}section{gap:10px;margin:17px 0 13px}button,label,.more{color:white;border:none;font:500 16px system-ui;height:54px;display:grid;place-items:center;position:relative;overflow:hidden}button{width:59px;cursor:pointer;font-size:19px}label{flex:1;font-size:14px;background:linear-gradient(to right,#347fffb0 var(--p,0%),#ffffff22 0)}input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}.more{margin:0 10px}footer{font-size:13px;color:white;text-align:center;text-shadow:0 1px 6px #233047;line-height:1.8}
+</style>
+<main><header>移动数据<i></i></header><article><b>1</b><div>中国联通<small>当前数据卡</small></div></article><article><b>2</b><div>中国移动<small>备用数据卡</small></div></article>
+<style>
+section{margin:15px 0 10px}button,label,.more{border-radius:17px;height:50px}button{width:50px;transition:transform .13s,background .1s}button:active{transform:scale(.9)}label{overflow:visible;background:#ffffff27;touch-action:none;cursor:ew-resize;user-select:none}
+#paint{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#fbfcff var(--p),transparent var(--p))}
+#caption{position:relative;background:linear-gradient(90deg,#347ffa var(--p),white var(--p));width:100%;text-align:center;background-clip:text;-webkit-background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+#tip{position:absolute;top:-38px;left:var(--x);transform:translateX(-50%);background:#29292e;border-radius:10px;font-size:12px;padding:6px 9px;white-space:nowrap}#tip:after{content:'';position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#29292e;border-bottom:0}
+#marks{position:absolute;inset:0;display:flex;justify-content:space-evenly;align-items:center}#marks em{background:#ffffff55;width:2px;height:9px;border-radius:2px}label:not(.drag) #marks,label:not(.drag) #tip,.drag #caption{display:none}
+section{animation:show .16s ease-out both}@keyframes show{from{opacity:0}to{opacity:1}}
+</style>
+<section><button id="toggle">5G</button><label id="track" role="slider" tabindex="0" aria-label="滑动定时" aria-valuemin="0" aria-valuemax="4"><span id="marks"><em></em><em></em><em></em></span><span id="paint"></span><span id="caption"></span><span id="tip"></span></label></section><div class="more">更多设置</div></main>
+<footer>双卡交互预览 · 不会修改手机网络<br>拖动临时切换，滑回最左恢复<br>演示中 1 秒代表 1 分钟<button id="styleSwitch">切换到普通模糊预览</button></footer>
+<script>
+let sims=[false,false],saved=null,end=0,down=null,drag=false;
+const mins=[0,30,60,120,480];
+function pos(m){for(let i=1;i<5;i++)if(m<=mins[i])return (i-1+(m-mins[i-1])/(mins[i]-mins[i-1]))*25;return 100}
+function restore(){if(saved)sims=saved;saved=null;end=0}
+function flip(){let v=!sims.some(Boolean);sims=[v,v]}
+function choose(i){if(!i)restore();else{if(!saved){saved=sims;flip()}end=Date.now()+mins[i]*1000}draw()}
+function draw(){
+ if(end && Date.now()>=end)restore();
+ toggle.className=sims.some(Boolean)?'on':'';
+ toggle.setAttribute('aria-pressed',!!toggle.className);
+ if(drag)return;
+ let t=Math.max(0,Math.ceil((end-Date.now())*.06));
+ caption.textContent=end?[Math.floor(t/3600),String(Math.floor(t/60)%60).padStart(2,'0'),String(t%60).padStart(2,'0')].join(':'):'滑动定时';
+ track.style.setProperty('--p',pos(t/60)+'%');
+ track.setAttribute('aria-valuenow',Math.round(pos(t/60)/25));
+}
+toggle.onclick=()=>{if(saved)restore();else flip();draw()};
+function ratio(e){let box=track.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))}
+track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);down=e.clientX};
+track.onpointermove=e=>{
+ if(down===null || (!drag && Math.abs(e.clientX-down)<4))return;
+ drag=true;track.classList.add('drag');
+ let f=ratio(e),i=Math.round(f*4);
+ track.style.setProperty('--p',f*100+'%');track.style.setProperty('--x',i*25+'%');
+ tip.textContent=[saved?'恢复':'取消','30分钟','1小时','2小时','8小时'][i];
+};
+function stop(){down=null;drag=false;track.classList.remove('drag');draw()}
+track.onpointerup=e=>{if(drag)choose(Math.round(ratio(e)*4));stop()};
+track.onpointercancel=stop;
+track.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();choose(Math.max(0,Math.min(4,Number(track.getAttribute('aria-valuenow'))+(e.key==='ArrowRight'?1:-1))))}};
+draw();setInterval(draw,100);
+</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="keyPath"><path id="keyEdge"/></clipPath><clipPath id="barPath"><path id="barEdge"/></clipPath></defs></svg>
+<style>
+section{padding:0;margin:8px 0 21px;gap:12px;animation:enter .155s ease-out both}article{margin-bottom:8px}#toggle,#track{height:56px}#toggle{width:56px;font-weight:550;clip-path:url(#keyPath);transition:transform .22s cubic-bezier(.2,1.45,.55,1)}#toggle:active{transform:scale(.93);transition-duration:75ms}
+#track{isolation:isolate;background:none}#toggle:not(.on),#track:before{background:linear-gradient(#f4f8ff24,#f8faff1c)}
+#track:before{content:"";position:absolute;inset:0;z-index:-1}#paint,#track:before,#marks{clip-path:url(#barPath);border-radius:0}
+body.plain #track:before,body.plain #toggle:not(.on){background:#ffffff2b}body.plain main{background:#292a30}
+main{background:linear-gradient(120deg,#161e2bd9,#2921269c);backdrop-filter:blur(32px) saturate(1.4)}
+@keyframes enter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+footer button{width:auto;height:36px;padding:0 16px;margin:12px auto 0;font-size:14px;background:#17233388}
+</style>
+<script>
+function contour(w,h){
+ const k=Math.min(w,h)/205,d=93*k,a=60*k,b=38*k,m=19*k;
+ return ['M',d,0,'H',w-d,'C',w-a,0,w-b,0,w-m,m,'C',w,b,w,a,w,d,'V',h-d,
+ 'C',w,h-a,w,h-b,w-m,h-m,'C',w-b,h,w-a,h,w-d,h,'H',d,'C',a,h,b,h,m,h-m,
+ 'C',0,h-b,0,h-a,0,h-d,'V',d,'C',0,a,0,b,m,m,'C',b,0,a,0,d,0,'Z'].join(' ')
+}
+function fit(){
+ keyEdge.setAttribute('d',contour(toggle.offsetWidth,toggle.offsetHeight));
+ barEdge.setAttribute('d',contour(track.offsetWidth,track.offsetHeight));
+}
+fit();new ResizeObserver(fit).observe(track);
+document.getElementById('styleSwitch').onclick=function(){
+ this.textContent=document.body.classList.toggle('plain')?'切换到高级材质预览':'切换到普通模糊预览';
+};
+</script></html>

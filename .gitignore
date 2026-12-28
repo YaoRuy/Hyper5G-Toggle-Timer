@@ -1,0 +1,16 @@
+*.jar
+*.class
+*.dex
+*.so
+*.o
+*.zip
+cache/
+classes*/
+tests/
+zig-windows-*/
+jni.h
+dex.inc
+Check.java
+.env
+.idea/
+.vscode/
