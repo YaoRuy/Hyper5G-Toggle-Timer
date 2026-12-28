@@ -1,10 +1,10 @@
-# 5G Timer 0.3.1 · 小米 11 Ultra / 澎湃 OS 2 简体中文
+# 5G Timer 0.3.2-beta.1 · 小米 11 Ultra / 澎湃 OS 2 简体中文
 
-0.3.1 仅通过编译和模拟测试，尚未在手机上验证。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
+0.3.2-beta.1 仅通过编译和模拟测试，尚未在手机上验证。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
 
 ## 升级和回退
 
-在模块管理器从本地安装 Hyper5G-Timer-v0.3.1.zip，模块 ID 沿用 nr_timer_star，覆盖后重启。不要刷入 source 包。先确认已经有可用的救援方式。SystemUI 模块异常可能导致状态栏或系统界面反复重启。退回旧版可覆盖安装之前的 NrTimer-0.3.zip 并重启，也可以停用本模块重启。界面不可用时可使用 root 管理器安全模式，或在已授权 ADB 和 root 的情况下运行以下命令。
+在模块管理器从本地安装 Hyper5G-Timer-v0.3.2-beta.1.zip，模块 ID 沿用 nr_timer_star，覆盖后重启。不要刷入 source 包。先确认已经有可用的救援方式。SystemUI 模块异常可能导致状态栏或系统界面反复重启。退回旧版可覆盖安装之前的 Hyper5G-Timer-v0.3.1.zip 并重启，也可以停用本模块重启。界面不可用时可使用 root 管理器安全模式，或在已授权 ADB 和 root 的情况下运行以下命令。
 
     adb shell su -c "touch /data/adb/modules/nr_timer_star/disable"
     adb reboot

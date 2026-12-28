@@ -1,6 +1,6 @@
 id=nr_timer_star
 name=Hyper5G Timer
-version=0.3.1
-versionCode=4
+version=0.3.2-beta.1
+versionCode=5
 author=Local build
-description=SystemUI dual SIM - 5G toggle and temporary mode (zh-CN, arm64). Requires Zygisk API 4.
+description=Experimental OS4 glass. SystemUI dual SIM - 5G toggle and temporary mode (zh-CN, arm64). Requires Zygisk API 4.

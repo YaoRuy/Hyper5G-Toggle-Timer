@@ -3,7 +3,7 @@ package local.nr;
 /** Normalise to the measured footer (284 design units), not physical screen pixels. */
 final class Sizing {
     static final String KEY="nr_timer_star_layout";
-    final int size, inset, bottom, gap, font;
+    final int size, inset, bottom, gap, font, effect;
     Sizing(String value){
         String[] parts=value==null?new String[0]:value.split(",");
         size=read(parts,0,100,80,120);
@@ -11,6 +11,7 @@ final class Sizing {
         bottom=read(parts,2,21,10,34);
         gap=read(parts,3,12,6,20);
         font=read(parts,4,100,80,120);
+        effect=read(parts,5,0,0,2);
     }
     static int read(String[] data,int i,int def,int lo,int hi){
         if(i>=data.length)return def;

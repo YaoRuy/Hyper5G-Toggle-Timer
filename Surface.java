@@ -16,7 +16,28 @@ final class Surface extends Drawable {
     final Path path=new Path();
     final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     int alpha=255,base;
-    boolean glass;
+    boolean glass,liquid;
+    final Paint rim=new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Matrix movement=new Matrix();
+    static boolean os4(){
+        String version=android.os.Build.VERSION.INCREMENTAL;
+        if(version!=null && version.startsWith("OS4."))return true;
+        try{
+            String tag=(String)Class.forName("android.os.SystemProperties")
+                .getMethod("get",String.class).invoke(null,"ro.mi.os.version.name");
+            return "OS4".equals(tag)||tag.startsWith("OS4.");
+        }catch(Throwable ignored){return false;}
+    }
+    static final boolean OS4=os4();
+    void liquid(boolean on){
+        if(liquid!=on){liquid=on;update();}
+    }
+    void light(float fraction){
+        Shader shader=rim.getShader();
+        if(!liquid || shader==null)return;
+        movement.setTranslate(getBounds().width()*(fraction-.5f),0);
+        shader.setLocalMatrix(movement);invalidateSelf();
+    }
     Surface(int color){base=color;}
     void style(int color,boolean advanced){
         if(base==color && glass==advanced)return;
@@ -38,13 +59,31 @@ final class Surface extends Drawable {
     void update(){
         Rect box=getBounds();
         paint.setShader(null);paint.setColor(base);
-        if(glass && !box.isEmpty()){
+        if(liquid && !box.isEmpty()){
+            rim.setStyle(Paint.Style.STROKE);
+            rim.setStrokeWidth(Math.max(2f,box.height()*.022f));
+            rim.setShader(new RadialGradient(box.exactCenterX(),box.top,
+                Math.max(box.width()*.65f,box.height()),new int[]{0xeaffffff,0x42f0faff,0x18badcff,0x57ffffff},
+                new float[]{0,.38f,.77f,1},Shader.TileMode.CLAMP));
+            rim.setAlpha(alpha);
+            boolean blue=Color.alpha(base)==255;
+            paint.setShader(new LinearGradient(0,box.top,0,box.bottom,
+                blue?new int[]{0xff609fff,base,0xff2472ee,0xff428bff}:
+                new int[]{0x45ffffff,0x20e9f6ff,0x17bddaff,0x36edfaff},
+                new float[]{0,.24f,.74f,1},Shader.TileMode.CLAMP));
+            paint.setAlpha(alpha);
+        }else if(glass && !box.isEmpty()){
             paint.setShader(new LinearGradient(0,box.top,0,box.bottom,0x24f4f8ff,0x1cf8faff,Shader.TileMode.CLAMP));
             paint.setAlpha(alpha);
         }else paint.setAlpha(Color.alpha(base)*alpha/255);
         invalidateSelf();
     }
-    public void draw(Canvas c){c.drawPath(path,paint);}
+    public void draw(Canvas c){
+        c.drawPath(path,paint);
+        if(liquid && !path.isEmpty()){
+            int saved=c.save();c.clipPath(path);c.drawPath(path,rim);c.restoreToCount(saved);
+        }
+    }
     public void getOutline(Outline o){if(!path.isEmpty()){o.setPath(path);o.setAlpha(0f);}}
     public void setAlpha(int value){alpha=value;update();}
     public int getAlpha(){return alpha;}

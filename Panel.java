@@ -62,7 +62,11 @@ public final class Panel {
                         || root.getHeight()<240*root.getResources().getDisplayMetrics().density)continue;
                 ArrayList<View> links=new ArrayList<>();
                 root.findViewsWithText(links,"更多设置",View.FIND_VIEWS_WITH_TEXT);
-                for(View v:links)if(v.isShown() && v instanceof TextView && "更多设置".contentEquals(((TextView)v).getText())) mount(v);
+                if(links.isEmpty()){
+                    root.findViewsWithText(links,"更多设置",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+                    root.findViewsWithText(links,"More settings",View.FIND_VIEWS_WITH_TEXT|View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+                }
+                for(View v:links)if(v.isShown() && label(v,"更多设置","More settings")) mount(v);
             }
             for(Row r:rows)if(!r.seen && r.getVisibility()!=View.GONE){
                 r.setVisibility(View.GONE);
@@ -70,9 +74,15 @@ public final class Panel {
             }
         }catch(Throwable t){if(!warned){warned=true;Log.w(TAG,"layout",t);}}
     }
+    static boolean label(View v,String zh,String en){
+        CharSequence text=v instanceof TextView?((TextView)v).getText():null;
+        CharSequence desc=v.getContentDescription();
+        return (text!=null && (zh.contentEquals(text)||en.equalsIgnoreCase(text.toString())))
+            || (desc!=null && (zh.contentEquals(desc)||en.equalsIgnoreCase(desc.toString())));
+    }
     static boolean cellular(View v,int depth){
         if(depth>12 || v.getVisibility()!=View.VISIBLE)return false;
-        if(v instanceof TextView && "移动数据".contentEquals(((TextView)v).getText()))return true;
+        if(label(v,"移动数据","Mobile data"))return true;
         if(v.getClass().getName().endsWith(".QSDetailContent")){
             try{
                 java.lang.reflect.Field field=v.getClass().getDeclaredField("suffix");
@@ -233,6 +243,8 @@ public final class Panel {
         };
         void applyMaterial(){
             glass=Surface.advanced(link);
+            boolean liquid=sizing.effect==1 || (sizing.effect==0 && Surface.OS4 && glass);
+            trackFace.liquid(liquid);keyFace.liquid(liquid);
             nativeTrack=Surface.inherit(link,bar,glass,nativeTrack);
             nativeButton=Surface.inherit(link,button,glass && shownColor!=BLUE,nativeButton);
             trackFace.style(nativeTrack?0x12ffffff:0x2bffffff,glass && !nativeTrack);
@@ -249,6 +261,7 @@ public final class Panel {
         void readPrefs(){
             try{sizing=new Sizing(android.provider.Settings.Secure.getString(getContext().getContentResolver(),Sizing.KEY));}
             catch(Throwable ignored){sizing=new Sizing(null);}
+            if(active && link!=null && bar!=null)applyMaterial();
             requestLayout();
         }
         void setMargin(){
@@ -269,6 +282,7 @@ public final class Panel {
             button.setOnClickListener(v->action(this,-1,SystemClock.elapsedRealtime()));
             button.setOnTouchListener((v,e)->{
                 boolean press=e.getActionMasked()==MotionEvent.ACTION_DOWN;
+                keyFace.light(press?e.getX()/Math.max(1,v.getWidth()):.5f);
                 if(press && ready && !busy)v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                 if(press || e.getActionMasked()==MotionEvent.ACTION_UP || e.getActionMasked()==MotionEvent.ACTION_CANCEL){
                     v.animate().cancel();
@@ -413,6 +427,7 @@ public final class Panel {
             bubble.layout(left,top,left+w,top+height);bubble.invalidate();
         }
         void stopDrag(){
+            row.trackFace.light(.5f);
             if(bubble!=null){overlay.getOverlay().remove(bubble);bubble=null;overlay=null;}
             if(held || dragging){
                 held=dragging=false;
@@ -444,6 +459,7 @@ public final class Panel {
         }
         void preview(float x){
             fill=Math.min(1,Math.max(0,x/Math.max(1,getWidth())));
+            row.trackFace.light(fill);
             int next=snap(fill);
             if(next!=index)performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
             index=next;tip();invalidate();

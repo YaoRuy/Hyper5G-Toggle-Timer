@@ -57,6 +57,8 @@ class Check {
  ${src.slice(src.indexOf('static float fraction('),src.indexOf('static class Row'))}
  public static void main(String[] args)throws Exception{
   Sizing design=new Sizing(null);
+  assert new Sizing("100,0,21,12,100").effect==0;
+  assert new Sizing("100,0,21,12,100,1").effect==1;
   float low=Sizing.unit(902,780,137,3.66f),high=Sizing.unit(1203,1041,183,3.66f);
   assert design.side(low)==153 && design.side(high)==205;
   assert design.padding(902,780,low)==39 && design.padding(1203,1041,high)==52;
