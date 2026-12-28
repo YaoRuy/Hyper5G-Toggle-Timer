@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const bin=fs.readFileSync('arm64-v8a.so'),dex=fs.readFileSync('classes.dex');
 assert.equal(bin.readUInt16LE(18),183);assert(bin.includes(dex));assert(bin.includes('zygisk_module_entry'));assert(dex.includes('Llocal/nr/Cards;'));
 let now=1,ctx={Date:{now:()=>now},setInterval(){},toggle:{setAttribute(){}},track:{setAttribute(){},style:{setProperty(){}}},caption:{}};
-vm.runInNewContext(fs.readFileSync('preview.html','utf8').split('<script>')[1].split('</script>')[0],ctx);
+vm.runInNewContext(fs.readFileSync('module/webroot/index.html','utf8').split('<script>')[1].split('</script>')[0],ctx);
 for(let flag of [false,true]){
  if(flag)ctx.toggle.onclick();
  ctx.choose(1);assert.equal(!!ctx.toggle.className,!flag);assert.equal(ctx.caption.textContent,'0:30:00');
@@ -10,7 +10,7 @@ for(let flag of [false,true]){
  ctx.choose(1);ctx.choose(0);assert.equal(!!ctx.toggle.className,flag);
 }
 assert(dex.includes('Llocal/nr/Surface;'));
-const shape=fs.readFileSync('preview.html','utf8').split('<script>')[2].split('function fit')[0];
+const shape=fs.readFileSync('module/webroot/index.html','utf8').split('<script>')[2].split('function fit')[0];
 vm.runInNewContext(shape,ctx);
 for(const w of [205,852]){
  const path=ctx.contour(w,205);
@@ -53,9 +53,16 @@ class Check {
  static void change(Map<Integer,Boolean> a,Map<Integer,Boolean> b,boolean restore){assert a.equals(state);state=b;}
  static void message(String s){}static void refresh(){}static void sync(){}
  ${src.slice(src.indexOf('static void cancel()'),src.indexOf('static void change('))}
- ${src.slice(src.indexOf('static void action('),src.indexOf('static GradientDrawable pill'))}
+ ${src.slice(src.indexOf('static void action('),src.indexOf('static float fraction'))}
  ${src.slice(src.indexOf('static float fraction('),src.indexOf('static class Row'))}
  public static void main(String[] args)throws Exception{
+  Sizing design=new Sizing(null);
+  float low=Sizing.unit(902,780,137,3.66f),high=Sizing.unit(1203,1041,183,3.66f);
+  assert design.side(low)==153 && design.side(high)==205;
+  assert design.padding(902,780,low)==39 && design.padding(1203,1041,high)==52;
+  assert new Sizing("999,-99,none,99,1").side(1)==67;
+  assert new Sizing("999,-99,none,99,1").bottom==21;
+  assert design.side(Sizing.unit(902,0,0,3.66f))==154;
   for(int i=0;i<minutes.length;i++)assert snap(fraction(minutes[i]*60000L))==i;
   assert Cards.mask(12345L,true)==(12345L|Cards.NR);
   assert Cards.mask(12345L|Cards.NR,false)==12345L;

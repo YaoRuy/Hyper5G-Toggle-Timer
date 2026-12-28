@@ -1,17 +1,17 @@
-# 5G Timer 0.3.0 · 小米 11 Ultra / 澎湃 OS 2 简体中文
+# 5G Timer 0.3.1 · 小米 11 Ultra / 澎湃 OS 2 简体中文
 
-0.3 仅通过编译和模拟测试，尚未在手机上验证。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
+0.3.1 仅通过编译和模拟测试，尚未在手机上验证。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
 
 ## 升级和回退
 
-在模块管理器从本地安装 NrTimer-0.3.zip，模块 ID 沿用 nr_timer_star，覆盖后重启。不要刷入 source 包。先确认已经有可用的救援方式。SystemUI 模块异常可能导致状态栏或系统界面反复重启。退回旧版可覆盖安装之前的 NrTimer-0.2.zip 并重启，也可以停用本模块重启。界面不可用时可使用 root 管理器安全模式，或在已授权 ADB 和 root 的情况下运行以下命令。
+在模块管理器从本地安装 Hyper5G-Timer-v0.3.1.zip，模块 ID 沿用 nr_timer_star，覆盖后重启。不要刷入 source 包。先确认已经有可用的救援方式。SystemUI 模块异常可能导致状态栏或系统界面反复重启。退回旧版可覆盖安装之前的 NrTimer-0.3.zip 并重启，也可以停用本模块重启。界面不可用时可使用 root 管理器安全模式，或在已授权 ADB 和 root 的情况下运行以下命令。
 
     adb shell su -c "touch /data/adb/modules/nr_timer_star/disable"
     adb reboot
 
 ## 交互
 
-- 长按移动数据卡片。保留双卡下方的位置，按双卡列表的左右边距排列，按钮和滑条高度均为 56dp，上移贴近卡片，下方留出 21dp。展开时先占位，确认两行分开且位置稳定后淡入。仍可能看到短暂留白或面板高度变化。
+- 长按移动数据卡片。保留双卡下方的位置，按双卡列表的左右边距排列，按钮和滑条高度均为 56 个设计单位，上移贴近卡片，下方留出 21 个设计单位。展开时先占位，确认两行分开且位置稳定后淡入。仍可能看到短暂留白或面板高度变化。
 - 蓝色表示至少一张卡开启了 5G 偏好。点按统一关闭，全关时点按统一开启。点击先显示目标状态，后台逐卡写入并核对。切换期间暂不接受重复点击。
 - 向右拖到 30 分钟、1 小时、2 小时或 8 小时，松手立即临时切换，按松手时间计算截止点。重新拖动只改时长。拖回左端或点按 5G 立即恢复两张卡原来的状态。计时显示为时分秒，预览网页为加速演示。
 - 若在其他入口改动 5G 或更换 SIM，检测到不一致时停止原定操作，请手动核对。深度休眠可能延迟恢复。SystemUI 或手机重启会丢失计时，临时设置可能保留。
@@ -38,11 +38,10 @@
 
 ## 源码构建
 
-Windows，JDK 21（设置 JAVA_HOME），Node.js，Zig 0.13.0 Windows x86_64。解压 Zig 至源码目录下 zig-windows-x86_64-0.13.0，另准备 API 34 android.jar 和 R8 8.3.37 的 r8.jar，放在 build.ps1 旁。运行 build.ps1。脚本用 JDK 的 jni.h 配合 ARM64 类型定义，使用 Zig 自带 Clang 和 LLD 交叉编译。check.cjs 检查 ELF、内嵌 DEX、交互预览，提取真实计时代码并用模拟的时钟、闹钟及网络接口测试。测试不覆盖 Android 进程加载和系统权限。
+Windows，JDK 21（设置 JAVA_HOME），Node.js，Zig 0.13.0 Windows x86_64。解压 Zig 至源码目录下 zig-windows-x86_64-0.13.0，另准备 API 34 android.jar 和 R8 8.3.37 的 r8.jar，放在 build.ps1 旁。运行 build.ps1（请在干净的源码目录中构建）。脚本用 JDK 的 jni.h 配合 ARM64 类型定义，使用 Zig 自带 Clang 和 LLD 交叉编译。check.cjs 检查 ELF、内嵌 DEX、交互预览，提取真实计时代码并用模拟的时钟、闹钟及网络接口测试。测试不覆盖 Android 进程加载和系统权限。
 
 - Zygisk 接口来自 https://github.com/topjohnwu/zygisk-module-sample/blob/7bb941ac8edfcffd1d23761e401c45ca95409dc1/module/jni/zygisk.hpp ，许可见文件头。
 - 小米接口及面板识别参考 https://github.com/ReChronoRain/HyperCeiler/blob/f85cae5d79b58b433078c85357e2e6591bd8212f/library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/rules/systemui/controlcenter/tiles/FiveGTile.java
 - https://storage.googleapis.com/r8-releases/raw/8.3.37/r8.jar
 - https://github.com/Sable/android-platforms/blob/master/android-34/android.jar
 - https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip
-

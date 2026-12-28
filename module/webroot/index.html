@@ -71,4 +71,55 @@ fit();new ResizeObserver(fit).observe(track);
 document.getElementById('styleSwitch').onclick=function(){
  this.textContent=document.body.classList.toggle('plain')?'切换到高级材质预览':'切换到普通模糊预览';
 };
-</script></html>
+</script><style>
+body{padding:30px 0;place-content:start center;overflow-x:hidden}aside{width:min(92vw,365px);padding:20px;border-radius:24px;background:#172032de}aside div{display:flex;gap:8px;align-items:center;margin:10px 0}aside input{position:static;opacity:1;width:45%;height:25px;margin-left:auto;touch-action:pan-y;accent-color:#6da7ff}aside button{width:auto;padding:0 15px;height:40px;font:15px system-ui}aside output{width:35px;text-align:right}aside p{font-size:13px;line-height:1.6;color:#d8e6ff}#save{background:#347fff}aside button:disabled{opacity:.45}
+</style>
+<aside><strong>面板微调</strong><div id="fields" style="display:block"></div>
+<div><button id="reset">恢复默认</button><button id="save">保存到手机</button></div><p id="statusText" role="status"></p></aside>
+<script>
+(()=>{
+ const fields=document.querySelector('#fields'),defaults=[100,0,21,12,100],ranges=[[80,120],[-8,12],[10,34],[6,20],[80,120]];
+ const sliders=['按钮大小 %','左右边距 ±','下方留白','按钮间隔','字号 %'].map((name,i)=>{
+  const line=document.createElement('div'),input=document.createElement('input'),out=document.createElement('output');
+  input.type='range';input.min=ranges[i][0];input.max=ranges[i][1];input.value=defaults[i];input.setAttribute('aria-label',name);
+  line.append(name,input,out);fields.append(line);input.oninput=render;return input;
+ });
+ const note=document.querySelector('#statusText'),save=document.querySelector('#save'),reset=document.querySelector('#reset');
+ function render(){
+  let [size,inset,bottom,gap,font]=sliders.map(x=>{x.nextElementSibling.value=x.value;return +x.value});
+  Object.assign(document.querySelector('section').style,{margin:'8px '+inset+'px '+bottom+'px',gap:gap+'px'});
+  let px=56*size/100;
+  Object.assign(toggle.style,{width:px+'px',height:px+'px',fontSize:19*size*font/10000+'px'});
+  track.style.height=px+'px';caption.style.fontSize=14*size*font/10000+'px';fit();
+ }
+ function load(values){sliders.forEach((v,i)=>v.value=values[i]);render()}
+ reset.onclick=()=>{load(defaults);note.textContent='已恢复预览，保存后在手机上生效。'};
+ render();
+ if(!window.ksu || typeof window.ksu.exec!=='function'){save.disabled=true;note.textContent='当前仅预览。请在支持 KernelSU WebUI 的模块管理器中保存。';return}
+ let seq=0;
+ function run(op){
+  return new Promise((ok,fail)=>{
+   const key='hyper5g_cb_'+(++seq);
+   const timer=setTimeout(()=>{delete window[key];fail()},6000);
+   window[key]=(code,text)=>{clearTimeout(timer);delete window[key];if(+code===0)ok(String(text).trim());else fail()};
+   window.ksu.exec('settings --user current '+op,'{}',key);
+  })
+ }
+ const name='secure nr_timer_star_layout';
+ save.disabled=true;
+ run('get '+name).then(v=>{if(/^\d+,-?\d+,\d+,\d+,\d+$/.test(v))load(v.split(','));note.textContent='调整后点保存，再打开移动数据面板。'}).catch(()=>note.textContent='无法读取偏好，请检查管理器。').finally(()=>save.disabled=false);
+ save.onclick=async()=>{
+  const v=sliders.map(x=>Number(x.value));
+  if(!v.every((n,i)=>Number.isInteger(n)&&n>=ranges[i][0]&&n<=ranges[i][1]))return;
+  save.disabled=true;
+  try{
+   const clear=v.join()===defaults.join();
+   await run(clear?'delete '+name:'put '+name+' '+v.join());
+   const result=await run('get '+name);
+   if(result!==(clear?'null':v.join()))throw Error();
+   note.textContent='已核对保存结果，请重新打开移动数据面板。';
+  }catch{note.textContent='未能确认保存，请检查 WebUI 权限。'}finally{save.disabled=false}
+ };
+})();
+</script>
+</html>

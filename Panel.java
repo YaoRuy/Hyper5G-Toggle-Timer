@@ -3,13 +3,11 @@ package local.nr;
 import android.app.*;
 import android.content.*;
 import android.graphics.*;
-import android.graphics.drawable.GradientDrawable;
 import android.os.*;
 import android.util.Log;
 import android.view.*;
 import android.view.inspector.WindowInspector;
 import android.widget.*;
-import java.lang.ref.WeakReference;
 import java.util.*;
 
 public final class Panel {
@@ -18,16 +16,15 @@ public final class Panel {
     static final int[] minutes={0,30,60,120,480};
     static Handler h;
     static final Set<View> roots=Collections.newSetFromMap(new WeakHashMap<>());
-    static WeakReference<Row> current=new WeakReference<>(null);
     static final Set<Row> rows=Collections.newSetFromMap(new WeakHashMap<>());
     static final Runnable scan=Panel::inspect;
     static Context app;
-    
+
     static AlarmManager alarms;
     static AlarmManager.OnAlarmListener alarm;
-    
+
     static long deadline;
-    
+
     static boolean warned;
 
     public static void start(){
@@ -111,7 +108,6 @@ public final class Panel {
             Row row=(Row)host.getChildAt(at-1);
             row.link=link;row.seen=true;
             if(row.getVisibility()!=View.VISIBLE)row.setVisibility(View.VISIBLE);
-            current=new WeakReference<>(row);
             if(!row.active)row.refresh();
             return;
         }
@@ -121,9 +117,8 @@ public final class Panel {
         LinearLayout.LayoutParams space=new LinearLayout.LayoutParams(-1,-2);
         space.topMargin=-row.dp(13);
         host.addView(row,at,space);
-        current=new WeakReference<>(row);
         row.refresh();
-        Log.i(TAG,"v0.3 row attached");
+        Log.i(TAG,"v0.3.1 row attached");
     }
     static final java.util.concurrent.ExecutorService worker=
         java.util.concurrent.Executors.newSingleThreadExecutor(r->new Thread(r,"NrTimer-cards"));
@@ -214,10 +209,6 @@ public final class Panel {
         }catch(Throwable t){Log.w(TAG,"action",t);message("无法设置 5G 定时");}
         finally{refresh();}
     }
-    static GradientDrawable pill(int color,int radius){
-        GradientDrawable d=new GradientDrawable();
-        d.setColor(color);d.setCornerRadius(radius);return d;
-    }
     static float fraction(long remaining){
         if(remaining<=0)return 0;
         for(int i=1;i<minutes.length;i++){
@@ -249,9 +240,25 @@ public final class Panel {
             bar.invalidate();
         }
         final Rect r=new Rect(),s=new Rect();
-        int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+        float unit;
+        Sizing sizing=new Sizing(null);
+        int dp(int n){return Math.round(n*(unit>0?unit:getResources().getDisplayMetrics().density));}
+        final android.database.ContentObserver prefs=new android.database.ContentObserver(h){
+            public void onChange(boolean self){if(isAttachedToWindow())readPrefs();}
+        };
+        void readPrefs(){
+            try{sizing=new Sizing(android.provider.Settings.Secure.getString(getContext().getContentResolver(),Sizing.KEY));}
+            catch(Throwable ignored){sizing=new Sizing(null);}
+            requestLayout();
+        }
+        void setMargin(){
+            if(!(getLayoutParams() instanceof LinearLayout.LayoutParams))return;
+            LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)getLayoutParams();
+            if(lp.topMargin!=-dp(13)){lp.topMargin=-dp(13);requestLayout();}
+        }
         Row(Context c,View anchor){
             super(c);link=anchor;
+            unit=Sizing.unit(anchor.getRootView().getWidth(),link.getWidth(),link.getHeight(),getResources().getDisplayMetrics().density);
             setGravity(Gravity.CENTER_VERTICAL);
             setPadding(dp(14),0,dp(14),dp(21));
             button=new TextView(c);
@@ -278,9 +285,18 @@ public final class Panel {
             setAlpha(0);
         }
         protected void onMeasure(int widthSpec,int heightSpec){
-            int w=MeasureSpec.getSize(widthSpec),nativeWidth=link.getWidth();
-            int inset=nativeWidth>w*.72f && nativeWidth<w?Math.max(0,(w-nativeWidth)/2-dp(8)):dp(14);
-            if(getPaddingLeft()!=inset)setPadding(inset,0,inset,dp(21));
+            int w=MeasureSpec.getSize(widthSpec),footer=link.getWidth();
+            unit=Sizing.unit(w,footer,link.getHeight(),getResources().getDisplayMetrics().density);
+            int inset=sizing.padding(w,footer,unit),side=sizing.side(unit);
+            if(getPaddingLeft()!=inset || getPaddingBottom()!=dp(sizing.bottom))
+                setPadding(inset,0,inset,dp(sizing.bottom));
+            button.getLayoutParams().width=button.getLayoutParams().height=side;
+            bar.getLayoutParams().height=side;
+            ((LayoutParams)bar.getLayoutParams()).leftMargin=dp(sizing.gap);
+            float textScale=Math.min(1.15f,getResources().getConfiguration().fontScale)*sizing.font/100f;
+            button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,side*19/56f*textScale);
+            bar.p.setTextSize(Math.min(side*14/56f*textScale,Math.max(1,w-2*inset-side-dp(sizing.gap))/6f));
+            if(getLayoutParams() instanceof LayoutParams && ((LayoutParams)getLayoutParams()).topMargin!=-dp(13))post(this::setMargin);
             super.onMeasure(widthSpec,heightSpec);
         }
         final ViewTreeObserver.OnPreDrawListener guard=()->{
@@ -309,7 +325,9 @@ public final class Panel {
         }
         final Runnable tick=()->{if(ready && isShown() && alarm!=null)paintState();};
         protected void onAttachedToWindow(){
-            super.onAttachedToWindow();getViewTreeObserver().addOnPreDrawListener(guard);
+            super.onAttachedToWindow();readPrefs();
+            try{getContext().getContentResolver().registerContentObserver(android.provider.Settings.Secure.getUriFor(Sizing.KEY),false,prefs);}catch(Throwable ignored){}
+            getViewTreeObserver().addOnPreDrawListener(guard);
             try{
                 getContext().getContentResolver().registerContentObserver(android.provider.Settings.Secure.getUriFor(Surface.KEY),false,material);
                 observing=true;
@@ -321,6 +339,7 @@ public final class Panel {
             if(bar!=null){active=false;hideRow();if(visibility==VISIBLE)post(this::refresh);}
         }
         protected void onDetachedFromWindow(){
+            try{getContext().getContentResolver().unregisterContentObserver(prefs);}catch(Throwable ignored){}
             if(observing)try{getContext().getContentResolver().unregisterContentObserver(material);}catch(Throwable ignored){}
             observing=false;
             if(getViewTreeObserver().isAlive())getViewTreeObserver().removeOnPreDrawListener(guard);
@@ -354,7 +373,7 @@ public final class Panel {
         float pointer;
         Bubble(Context c){super(c);}
         protected void onDraw(Canvas c){
-            float d=getResources().getDisplayMetrics().density;
+            float d=getHeight()/32f;
             float bottom=getHeight()-5*d;
             p.setColor(0xff2b2b2e);c.drawRoundRect(0,0,getWidth(),bottom,10*d,10*d,p);
             tail.reset();tail.moveTo(pointer-5*d,bottom-1);tail.lineTo(pointer,getHeight());
