@@ -56,4 +56,14 @@
 
 反馈时请附上机型、系统完整版本、Android 版本、分辨率、高级材质开关状态和复现步骤。截图请遮住手机号、余额和通知内容。如需提供日志，请只附上筛选后的 `NrTimer` 日志。
 
-构建环境与依赖见[源码构建](INSTALL.md#源码构建)，项目致谢及许可说明见 [NOTICE.md](NOTICE.md)。
+构建环境与依赖见[源码构建](INSTALL.md#源码构建)。
+
+## 致谢
+
+- [HyperCeiler（西米露）](https://github.com/ReChronoRain/HyperCeiler) — 小米 5G 接口、控制中心面板识别和高级材质的实现参考。
+- [topjohnwu](https://github.com/topjohnwu/zygisk-module-sample) — Zygisk API 及示例。
+- [MIUIX 社区](https://github.com/miuix-kotlin-multiplatform/miuix) — 平滑圆角绘制资料。
+
+## 开源协议
+
+本项目采用 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0-only）。第三方代码来源及许可声明见 [NOTICE.md](NOTICE.md)。
