@@ -1,4 +1,4 @@
-# 5G Timer 0.3.1 · 小米 11 Ultra / 澎湃 OS 2 简体中文
+# Hyper5G Toggle & Timer 0.3.1 · 小米 11 Ultra / 澎湃 OS 2 简体中文
 
 实测环境为 APatch + Zygisk Next。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
 

@@ -21,5 +21,5 @@ if($LASTEXITCODE){exit 1}
 New-Item -ItemType Directory -Force module\zygisk | Out-Null
 Copy-Item arm64-v8a.so module\zygisk
 $version=((Get-Content module/module.prop | Where-Object { $_ -like 'version=*' }) -split '=')[1]
-jar cMf "Hyper5G-Timer-v$version.zip" -C module .
+jar cMf "Hyper5G-Toggle-Timer-v$version.zip" -C module .
 if($LASTEXITCODE){exit 1}

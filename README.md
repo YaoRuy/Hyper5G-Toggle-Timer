@@ -8,14 +8,14 @@
 
 模块基于 Zygisk，无需安装 LSPosed。通过 Root 管理器刷入后，重启手机即可使用。
 
-[Releases 下载](https://github.com/YaoRuy/Hyper5G-Timer/releases) · [代码来源](NOTICE.md)
+[Releases 下载](https://github.com/YaoRuy/Hyper5G-Toggle-Timer/releases) · [代码来源](NOTICE.md)
 
 支持澎湃 OS 的**高级材质**和普通模糊。按钮和滑条会自动适配分辨率，也可以在支持 WebUI 的 Root 管理器中手动调节大小。
 
 ## 安装方法
 
 1. 确认已安装并启用 Zygisk 或兼容实现（如 Zygisk Next）。模块需要 ARM64、Android 13 或更高版本，以及 Zygisk API 4 支持。
-2. 在 [Releases](https://github.com/YaoRuy/Hyper5G-Timer/releases) 的 **Assets** 中下载模块 ZIP，注意不要下载 Source code。升级前请先结束正在运行的倒计时。
+2. 在 [Releases](https://github.com/YaoRuy/Hyper5G-Toggle-Timer/releases) 的 **Assets** 中下载模块 ZIP，注意不要下载 Source code。升级前请先结束正在运行的倒计时。
 3. 通过 Root 管理器刷入模块并重启。解锁后长按「移动数据」查看开关。若首次重启后没有显示，可再重启一次。
 
 **仅在小米 11 Ultra 上实测**，测试环境为澎湃 OS 2（Android 14）、简体中文控制中心、APatch + Zygisk Next。
