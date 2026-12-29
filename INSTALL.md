@@ -1,6 +1,6 @@
 # 5G Timer 0.3.1 · 小米 11 Ultra / 澎湃 OS 2 简体中文
 
-0.3.1 仅通过编译和模拟测试，尚未在手机上验证。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
+实测环境为 APatch + Zygisk Next。需要 ARM64、Android 13 或更高版本和 Zygisk API 4 兼容环境。不用 LSPosed。升级前请结束旧版倒计时并记录两张卡的原始偏好。
 
 ## 升级和回退
 
